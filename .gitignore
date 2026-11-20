@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.vscode/
+*.class
+*.log
+*.env
+local.properties
+.smarttomcat/
