@@ -9,6 +9,14 @@ public class DatabaseConnection {
     private static final String ENV_USER = "DB_USER";
     private static final String ENV_PASSWORD = "DB_PASSWORD";
 
+    static {
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new ExceptionInInitializerError("PostgreSQL JDBC driver not found: " + e.getMessage());
+        }
+    }
+
     public Connection getConnection() throws SQLException {
         String url = System.getenv(ENV_URL);
         String user = System.getenv(ENV_USER);
