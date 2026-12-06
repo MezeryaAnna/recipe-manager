@@ -2,9 +2,9 @@
 
 ## 1. Огляд і глосарій
 
-Система — вебзастосунок на Java (Servlets + JSP), що працює на Apache Tomcat і зберігає кулінарні рецепти в PostgreSQL через JDBC. Для кожного рецепта зберігаються назва, список інгредієнтів із кількістю та одиницею виміру й інструкція приготування. Головна можливість — підібрати рецепти за наявними продуктами («Що приготувати»): користувач вводить інгредієнти, а система ранжує рецепти за відсотком збігу або за найменшою кількістю відсутніх інгредієнтів. Перша версія розрахована на одного користувача без акаунтів.
+Система — вебзастосунок на Java (Servlets + JSP), що працює на Apache Tomcat і зберігає кулінарні рецепти в PostgreSQL через JDBC. Для кожного рецепта зберігаються назва, список інгредієнтів із кількістю та одиницею виміру й інструкція приготування. Головна можливість — підібрати рецепти за наявними продуктами («Що приготувати»). Додаткова можливість — знайти готовий рецепт у TheMealDB, перекласти його українською через DeepL API Free та імпортувати в локальну колекцію (з кешуванням у БД).
 
-**Поза скоупом першої версії:** авторизація; кілька користувачів; категорії; фото; коментарі; імпорт/експорт; планування меню.
+**Поза скоупом першої версії:** авторизація; кілька користувачів; категорії; фото користувача; коментарі; планування меню.
 
 **Глосарій:**
 
@@ -13,52 +13,48 @@
 | Рецепт | Страва з назвою, інструкцією приготування та списком інгредієнтів |
 | Інгредієнт | Назва продукту (наприклад, «курка»), яка може використовуватися в різних рецептах |
 | Позиція рецепта | Зв'язок рецепта з інгредієнтом із кількістю та одиницею виміру |
-| Збіг (match) | Результат порівняння інгредієнтів рецепта з наявними продуктами користувача: відсоток збігу та список відсутніх |
+| Збіг (match) | Результат порівняння інгредієнтів рецепта з наявними продуктами користувача |
+| Імпорт | Створення локального рецепта на основі рецепта із зовнішнього API |
 
 ## 2. Функціональні вимоги
 
 | ID | User story | Пріоритет |
 |---|---|---|
-| US-1 | Як користувач, я хочу додати рецепт із назвою, списком інгредієнтів (з кількістю та одиницею) та інструкцією, щоб зберегти страву в колекції. | Must |
+| US-1 | Як користувач, я хочу додати рецепт із назвою, інгредієнтами та інструкцією, щоб зберегти страву в колекції. | Must |
 | US-2 | Як користувач, я хочу бачити список усіх збережених рецептів, щоб швидко обрати страву. | Must |
-| US-3 | Як користувач, я хочу відкрити деталі рецепта з інгредієнтами та інструкцією, щоб приготувати страву. | Must |
+| US-3 | Як користувач, я хочу відкрити деталі рецепта, щоб приготувати страву. | Must |
 | US-4 | Як користувач, я хочу вказати наявні продукти й отримати список рецептів, відсортований за збігом, щоб зрозуміти, що можна приготувати зараз. | Must |
-| US-5 | Як користувач, я хочу обрати стратегію сортування (за відсотком збігу або за найменшою кількістю відсутніх інгредієнтів), щоб підбір відповідав моїй ситуації. | Should |
+| US-5 | Як користувач, я хочу обрати спосіб сортування (за відсотком збігу або за найменшою кількістю відсутніх інгредієнтів). | Should |
 | US-6 | Як користувач, я хочу редагувати рецепт, щоб виправити помилки або оновити інструкцію. | Should |
-| US-7 | Як користувач, я хочу видалити рецепт, щоб прибрати застарілу страву з колекції. | Should |
-| US-8 | Як користувач, я хочу мати окремий акаунт, щоб зберігати власні рецепти приватно. | Won't (this time) |
+| US-7 | Як користувач, я хочу видалити рецепт, щоб прибрати застарілу страву. | Should |
+| US-8 | Як користувач, я хочу знайти готовий рецепт у TheMealDB і імпортувати його українською в свою колекцію. | Should |
 
 ## 3. Нефункціональні вимоги
 
 | ID | Категорія | Вимога (з метрикою) |
 |---|---|---|
 | NFR-1 | Продуктивність | Підбір рецептів за наявними продуктами (`findMatchingRecipes`) для колекції з 1000 рецептів виконується менш ніж за 200 мс на машині розробника (Java 21, локальний запуск). |
-| NFR-2 | Цілісність даних | Збереження рецепта є атомарним: рецепт і його інгредієнти зберігаються повністю або не зберігаються взагалі. При збої під час збереження 0 рецептів без інгредієнтів і 0 позицій без рецепта залишаються в БД. |
-| NFR-3 | Безпека | Усі SQL-запити до БД виконуються через `PreparedStatement` з параметрами; 0 місць у коді, де SQL склеюється з текстом користувача. Ввід `'; DROP TABLE recipe; --` не змінює структуру/дані БД. |
-| NFR-4 | Зручність/сумісність | Веб-інтерфейс працює у 2 сучасних браузерах (Chrome та Edge) і дозволяє виконати сценарій «додати рецепт → відкрити список → підібрати за продуктами» не більше ніж за 5 кліків після відкриття головної сторінки. |
+| NFR-2 | Цілісність даних | Збереження рецепта є атомарним: рецепт і його інгредієнти зберігаються повністю або не зберігаються взагалі. При збої 0 рецептів без інгредієнтів і 0 позицій без рецепта залишаються в БД. |
+| NFR-3 | Безпека | Усі SQL-запити до БД виконуються через `PreparedStatement` з параметрами; 0 місць у коді, де SQL склеюється з тексту користувача. |
+| NFR-4 | Надійність інтеграції | Повторний імпорт того самого зовнішнього рецепта (той самий `source + external_id`) не створює дублікат у локальній БД і не викликає повторний переклад (перевіряється кешем у таблиці `imported_recipe`). |
 
 ## 4. Архітектура
 
 ```mermaid
 flowchart TD
     Browser["Браузер (JSP / HTML / CSS)"] --> Servlet["Servlets / Controllers"]
-    Servlet --> Service["RecipeService (бізнес-логіка)"]
-    Service --> Strategy["RankingStrategy (ByPercent / ByFewestMissing)"]
+    Servlet --> Service["RecipeService"]
+    Servlet --> ImportService["RecipeImportService"]
+    Service --> Strategy["RankingStrategy"]
     Service --> Match["MatchCalculator + IngredientNameNormalizer"]
-    Service --> Repo["RecipeRepository (інтерфейс)"]
-    Repo --> Jdbc["JdbcRecipeRepository (JDBC)"]
-    Jdbc --> DB[("PostgreSQL")]
+    Service --> Repo["RecipeRepository / JdbcRecipeRepository"]
+    ImportService --> MealDb["TheMealDbClient (TheMealDB API)"]
+    ImportService --> DeepL["DeepLTranslator (DeepL API)"]
+    ImportService --> ImportRepo["ImportedRecipeRepository (cache)"]
+    ImportService --> Service
+    Repo --> DB[("PostgreSQL")]
+    ImportRepo --> DB
 ```
-
-**Компоненти:**
-
-- **Браузер (JSP/HTML/CSS)** — відображає сторінки списку, деталей, форми та підбору рецептів.
-- **Servlets/Controllers** — приймають HTTP-запити, викликають сервіс, передають дані в JSP.
-- **RecipeService** — координує валідацію, нормалізацію, підбір і збереження рецептів (фасад для сервлетів).
-- **RankingStrategy** — стратегія ранжування результатів підбору.
-- **MatchCalculator + IngredientNameNormalizer** — обчислення збігу та нормалізація назв інгредієнтів.
-- **RecipeRepository / JdbcRecipeRepository** — доступ до даних через JDBC/PreparedStatement.
-- **PostgreSQL** — зберігання рецептів, інгредієнтів та зв'язків.
 
 ## 5. Модель даних
 
@@ -66,76 +62,94 @@ flowchart TD
 erDiagram
     recipe ||--o{ recipe_ingredient : "має"
     ingredient ||--o{ recipe_ingredient : "використовується в"
+    recipe ||--o{ imported_recipe : "може бути імпортований з"
     recipe {
-        bigint id PK "Ідентифікатор"
-        varchar title "Назва рецепта"
-        text instruction "Інструкція приготування"
+        bigint id PK
+        varchar title
+        text instruction
     }
     ingredient {
-        bigint id PK "Ідентифікатор"
-        varchar name UK "Нормалізована назва"
+        bigint id PK
+        varchar name UK
     }
     recipe_ingredient {
-        bigint recipe_id PK,FK "Посилання на рецепт"
-        bigint ingredient_id PK,FK "Посилання на інгредієнт"
-        numeric amount "Кількість"
-        varchar unit "Одиниця виміру"
+        bigint recipe_id PK,FK
+        bigint ingredient_id PK,FK
+        numeric amount
+        varchar unit
+    }
+    imported_recipe {
+        varchar source PK
+        varchar external_id PK
+        bigint local_recipe_id FK
+        timestamp created_at
     }
 ```
 
-Зв'язок many-to-many між `recipe` та `ingredient` реалізовано через `recipe_ingredient`. Складений первинний ключ `(recipe_id, ingredient_id)` не дозволяє дублювати той самий інгредієнт у межах одного рецепта.
-
 ## 6. Ключовий сценарій (sequence diagram)
 
-Сценарій: користувач вводить наявні продукти та отримує підібрані рецепти.
+Сценарій: користувач імпортує готовий рецепт з TheMealDB.
 
 ```mermaid
 sequenceDiagram
     actor User as Користувач
     participant Browser as Браузер
-    participant Servlet as FridgeServlet
+    participant Servlet as ExternalRecipeServlet
+    participant Import as RecipeImportService
+    participant Cache as ImportedRecipeRepository
+    participant MealDB as TheMealDB API
+    participant DeepL as DeepL API
     participant Service as RecipeService
-    participant Repo as RecipeRepository
-    participant Match as MatchCalculator
-    participant Strategy as RankingStrategy
 
-    User->>Browser: Вводить "яйце, сир" і обирає стратегію
-    Browser->>Servlet: POST /fridge-match (ingredients, strategy)
-    Servlet->>Service: findMatchingRecipes(input, strategy)
-    Service->>Repo: findAll()
-    Repo-->>Service: List<Recipe>
-    loop Для кожного рецепта
-        Service->>Match: calculate(recipe, availableIngredients)
-        Match-->>Service: MatchResult(%, missing)
+    User->>Browser: Вводить "курка" і натискає "Знайти"
+    Browser->>Servlet: GET /external-recipes?q=курка
+    Servlet->>Import: searchExternalRecipes("курка", ukrainianQuery=true)
+    Import->>DeepL: translate UK->EN ("курка" -> "chicken")
+    DeepL-->>Import: "chicken"
+    Import->>MealDB: search.php?s=chicken
+    MealDB-->>Import: список рецептів
+    Import-->>Servlet: ExternalRecipe list
+    Servlet-->>Browser: external-recipes.jsp
+
+    User->>Browser: Натискає "Імпортувати"
+    Browser->>Servlet: POST /external-recipes (externalId)
+    Servlet->>Import: importFromTheMealDb(externalId)
+    Import->>Cache: findLocalRecipeId(source, externalId)
+    alt Вже імпортовано
+        Cache-->>Import: localRecipeId
+        Import->>Service: getRecipeById(localRecipeId)
+    else Новий рецепт
+        Import->>MealDB: lookup.php?i=externalId
+        Import->>DeepL: translate EN->UK (title, instruction, ingredients)
+        Import->>Service: createRecipe(mapped Recipe)
+        Import->>Cache: saveMapping(source, externalId, localRecipeId)
     end
-    Service->>Strategy: rank(candidates)
-    Strategy-->>Service: відсортований список
-    Service-->>Servlet: List<RankedRecipe>
-    Servlet-->>Browser: fridge-match.jsp з результатами
-    Browser-->>User: Показує збіг % і відсутні інгредієнти
+    Import-->>Servlet: Recipe
+    Servlet-->>Browser: redirect /recipe?id=...
 ```
 
 ## 7. API / маршрути (Servlets)
 
 | Метод | Шлях | Призначення | Відповідь |
 |---|---|---|---|
-| GET | `/recipes` | Список рецептів (US-2) | HTML (recipe-list.jsp) |
-| GET | `/recipe?id=...` | Деталі рецепта (US-3) | HTML (recipe-details.jsp) |
-| GET | `/recipe/new` | Форма створення рецепта (US-1) | HTML (recipe-form.jsp) |
-| POST | `/recipe/save` | Створення/оновлення рецепта (US-1, US-6) | Redirect на `/recipe?id=...` |
-| GET | `/recipe/edit?id=...` | Форма редагування (US-6) | HTML (recipe-form.jsp) |
-| POST | `/recipe/delete` | Видалення рецепта (US-7) | Redirect на `/recipes` |
-| GET/POST | `/fridge-match` | Підбір рецептів за наявними продуктами (US-4, US-5) | HTML (fridge-match.jsp) |
+| GET | `/recipes` | Список рецептів (US-2) | HTML |
+| GET | `/recipe?id=...` | Деталі рецепта (US-3) | HTML |
+| GET | `/recipe/new` | Форма створення (US-1) | HTML |
+| POST | `/recipe/save` | Створення/оновлення (US-1, US-6) | Redirect |
+| GET | `/recipe/edit?id=...` | Форма редагування (US-6) | HTML |
+| POST | `/recipe/delete` | Видалення (US-7) | Redirect |
+| GET/POST | `/fridge-match` | Підбір рецептів за продуктами (US-4, US-5) | HTML |
+| GET/POST | `/external-recipes` | Пошук/імпорт готових рецептів (US-8) | HTML / Redirect |
 
 ## 8. Definition of Done (для US-4 «Що приготувати»)
 
 Вимога US-4 вважається виконаною, коли:
 
-- Є UI-форма на `/fridge-match`, де користувач вводить список продуктів (через кому/з нового рядка) і запускає підбір.
+- Є UI-форма на `/fridge-match`, де користувач вводить список продуктів і запускає підбір.
 - `RecipeService.findMatchingRecipes(...)` повертає результат для кожного рецепта з `matchPercentage` та `missingIngredients`.
 - Рецепти відсортовані обраною стратегією (`ByPercentStrategy` або `ByFewestMissingStrategy`); за замовчуванням — за відсотком збігу.
-- Нормалізація назв нечутлива до регістру та зайвих пробілів (`"  КУРКА  "` = `"курка"`).
-- Є автоматизовані JUnit 5 тести, які перевіряють: 0% збіг, 100% збіг, порожній рецепт, ігнорування зайвих продуктів, ранжування обома стратегіями.
+- Нормалізація назв нечутлива до регістру та зайвих пробілів.
+- Є автоматизовані JUnit 5 тести, які перевіряють 0%/100% збіг, порожній рецепт, ігнорування зайвих продуктів, ранжування.
 - `mvn test` проходить без помилок.
 
 ## 9. Ризики та альтернативи
@@ -144,12 +158,12 @@ sequenceDiagram
 
 | Ризик | Імовірність | Вплив | Як пом'якшуємо |
 |---|---|---|---|
-| Дублювання назв інгредієнтів з різним регістром («Курка» / «курка») | Висока | Середній: некоректний збіг | Нормалізація в `IngredientNameNormalizer` + `UNIQUE(name)` і порівняння `LOWER(name)` в SQL. |
-| Втрата введених даних рецепта при помилці збереження | Середня | Середній: повторне введення | Транзакція в `JdbcRecipeRepository` (rollback при збої) + валідація в сервісі. |
-| Повільний підбір при великій кількості рецептів | Низька | Середній: поганий UX | Проста модель in-memory ранжування після одного `findAll()`; для 1000 рецептів укладається в NFR-1. |
+| DeepL ключ не налаштований / ліміт вичерпано | Середня | Середній: немає перекладу | Fallback на оригінальний текст; кешування імпортованих рецептів у БД. |
+| TheMealDB недоступний | Низька | Середній: імпорт тимчасово не працює | Показ помилки в UI; локальні рецепти працюють незалежно. |
+| Формат мір TheMealDB неоднорідний | Висока | Низький: неточний парсинг кількості | Простий парсер з fallback (`1` + оригінальна міра/`за смаком`). |
 
 **Альтернативи:**
 
-- **Зберігати інгредієнти текстом в одному полі рецепта** — відкинуто: унеможливлює коректний підбір за окремими інгредієнтами та нормалізацію.
-- **Пошук лише за одним інгредієнтом (окремий екран)** — відкинуто: дублює цінність сценарію «Що приготувати», який вже покриває підбір за набором продуктів і дає ранжування.
-- **Вбудована БД (H2) замість PostgreSQL для runtime** — відкинуто: PostgreSQL обрана як цільова БД за ТЗ/схемою; H2 використовується в тестах для швидкого запуску `mvn test`.
+- **Ukoshiku API** — українські рецепти без перекладу, але публічна стрічка може бути порожньою/нестабільною для демо.
+- **TheMealDB без перекладу** — простіше, але контент англійською.
+- **Зберігати переклад у окремій кеш-таблиці текстів** — гнучкіше, але складніше; для цього проєкту достатньо кешу імпортованих рецептів у `imported_recipe` + збереження перекладеного рецепта в `recipe`.

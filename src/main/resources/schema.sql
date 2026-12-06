@@ -23,3 +23,11 @@ CREATE TABLE IF NOT EXISTS recipe_ingredient (
 
 CREATE INDEX IF NOT EXISTS idx_ingredient_lower_name
     ON ingredient (LOWER(name));
+
+CREATE TABLE IF NOT EXISTS imported_recipe (
+    source VARCHAR(50) NOT NULL,
+    external_id VARCHAR(100) NOT NULL,
+    local_recipe_id BIGINT NOT NULL REFERENCES recipe(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (source, external_id)
+);

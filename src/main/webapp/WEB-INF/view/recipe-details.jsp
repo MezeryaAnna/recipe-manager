@@ -18,6 +18,7 @@
             <a href="<c:url value='/recipes'/>">&larr; До списку рецептів</a>
             <a href="<c:url value='/recipe/new'/>">+ Новий рецепт</a>
             <a href="<c:url value='/fridge-match'/>">Що приготувати</a>
+            <a href="<c:url value='/external-recipes'/>">Готові рецепти</a>
         </nav>
     </aside>
 
