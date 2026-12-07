@@ -58,7 +58,7 @@ public class TheMealDbClient {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(20))
+                    .timeout(Duration.ofSeconds(30))
                     .GET()
                     .header("Accept", "application/json")
                     .build();

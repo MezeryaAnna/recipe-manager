@@ -85,7 +85,7 @@ public class JdbcRecipeRepository implements RecipeRepository {
                         .orElseThrow(() -> new IllegalStateException("Saved recipe not found: " + recipeId));
             } catch (SQLException | RuntimeException ex) {
                 rollbackQuietly(conn);
-                throw new RuntimeException("Failed to save recipe, transaction rolled back", ex);
+                throw new RuntimeException("Failed to save recipe, transaction rolled back: " + ex.getMessage(), ex);
             } finally {
                 restoreAutoCommitQuietly(conn, previousAutoCommit);
             }

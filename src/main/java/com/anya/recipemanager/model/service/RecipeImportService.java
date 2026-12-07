@@ -94,7 +94,16 @@ public class RecipeImportService {
 
     RecipeItem toRecipeItem(String ingredientName, String measure) {
         ParsedMeasure parsed = parseMeasure(measure);
-        return new RecipeItem(ingredientName, parsed.amount(), parsed.unit());
+        String safeName = (ingredientName == null || ingredientName.isBlank()) ? "Інгредієнт" : ingredientName.trim();
+        String safeUnit = (parsed.unit() == null || parsed.unit().isBlank()) ? "шт" : parsed.unit().trim();
+        BigDecimal safeAmount = parsed.amount() == null ? BigDecimal.ONE : parsed.amount();
+        if (safeName.length() > 255) {
+            safeName = safeName.substring(0, 255);
+        }
+        if (safeUnit.length() > 64) {
+            safeUnit = safeUnit.substring(0, 64);
+        }
+        return new RecipeItem(safeName, safeAmount, safeUnit);
     }
 
     ParsedMeasure parseMeasure(String measure) {
