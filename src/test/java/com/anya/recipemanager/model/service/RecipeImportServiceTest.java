@@ -82,7 +82,7 @@ class RecipeImportServiceTest {
         Recipe imported = service.importFromTheMealDb("777");
 
         assertEquals("Омлет", imported.getTitle());
-        assertEquals("Збийте яйця і смажте.", imported.getInstruction());
+        assertEquals("Збий яйця і смаж.", imported.getInstruction());
         assertEquals(2, imported.getItems().size());
         assertEquals("Яйце", imported.getItems().get(0).getIngredientName());
         assertEquals(new BigDecimal("2"), imported.getItems().get(0).getAmount());
@@ -133,7 +133,7 @@ class RecipeImportServiceTest {
         public String translate(String text, String sourceLang, String targetLang) {
             return switch (text) {
                 case "Omelette" -> "Омлет";
-                case "Beat eggs and fry." -> "Збийте яйця і смажте.";
+                case "Beat eggs and fry." -> "Збий яйця і смаж.";
                 case "Egg" -> "Яйце";
                 case "Milk" -> "Молоко";
                 default -> text;

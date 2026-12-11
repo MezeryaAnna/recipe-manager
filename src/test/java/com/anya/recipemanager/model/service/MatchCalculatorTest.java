@@ -1,4 +1,5 @@
-package com.anya.recipemanager.model.service;
+﻿package com.anya.recipemanager.model.service;
+
 import com.anya.recipemanager.model.entity.Recipe;
 import com.anya.recipemanager.model.entity.RecipeItem;
 import org.junit.jupiter.api.Test;
@@ -15,30 +16,30 @@ public class MatchCalculatorTest {
     @Test
     void shouldReturnZeroPercentWhenNoIngredientsMatch() {
         Recipe recipe = Recipe.builder()
-                .title("Омлет")
+                .title("Salad")
                 .items(List.of(
-                        new RecipeItem("яйця", 2, "шт"),
-                        new RecipeItem("молоко", 100, "мл")
+                        new RecipeItem("Carrot", 2, "pcs"),
+                        new RecipeItem("Cabbage", 100, "g")
                 ))
                 .build();
 
-        MatchCalculator.MatchResult result = calculator.calculate(recipe, List.of("хліб", "сир"));
+        MatchCalculator.MatchResult result = calculator.calculate(recipe, List.of("Kefir", "Rice"));
 
         assertEquals(0.0, result.matchPercentage(), 0.01);
-        assertEquals(List.of("яйця", "молоко"), result.missingIngredients());
+        assertEquals(List.of("Carrot", "Cabbage"), result.missingIngredients());
     }
 
     @Test
     void shouldReturnHundredPercentWhenAllIngredientsAvailable() {
         Recipe recipe = Recipe.builder()
-                .title("Тости")
+                .title("Omelette")
                 .items(List.of(
-                        new RecipeItem("хліб", 2, "шт"),
-                        new RecipeItem("масло", 20, "г")
+                        new RecipeItem("egg", 2, "pcs"),
+                        new RecipeItem("milk", 20, "ml")
                 ))
                 .build();
 
-        MatchCalculator.MatchResult result = calculator.calculate(recipe, Set.of("ХЛІБ", "масло"));
+        MatchCalculator.MatchResult result = calculator.calculate(recipe, Set.of("Egg", "MILK"));
 
         assertEquals(100.0, result.matchPercentage(), 0.01);
         assertTrue(result.missingIngredients().isEmpty());
@@ -46,12 +47,12 @@ public class MatchCalculatorTest {
 
     @Test
     void shouldHandleEmptyRecipeGracefully() {
-        Recipe emptyRecipe = Recipe.builder()
-                .title("Порожній рецепт")
+        Recipe recipe = Recipe.builder()
+                .title("Empty recipe")
                 .items(List.of())
                 .build();
 
-        MatchCalculator.MatchResult result = calculator.calculate(emptyRecipe, List.of("яйця"));
+        MatchCalculator.MatchResult result = calculator.calculate(recipe, List.of("Egg"));
 
         assertEquals(0.0, result.matchPercentage(), 0.01);
         assertTrue(result.missingIngredients().isEmpty());
@@ -60,20 +61,20 @@ public class MatchCalculatorTest {
     @Test
     void shouldIgnoreExtraIngredientsInFridge() {
         Recipe recipe = Recipe.builder()
-                .title("Салат")
+                .title("Sandwich")
                 .items(List.of(
-                        new RecipeItem("огірок", 1, "шт"),
-                        new RecipeItem("помідор", 1, "шт")
+                        new RecipeItem("Tomato", 1, "pcs"),
+                        new RecipeItem("Cucumber", 1, "pcs")
                 ))
                 .build();
 
         MatchCalculator.MatchResult result = calculator.calculate(
                 recipe,
-                List.of("огірок", "сметана", "зелень", "сіль")
+                List.of("Tomato", "Sour cream", "Cheese", "Onion")
         );
 
         assertEquals(50.0, result.matchPercentage(), 0.01);
-        assertEquals(List.of("помідор"), result.missingIngredients());
+        assertEquals(List.of("Cucumber"), result.missingIngredients());
     }
 
 }

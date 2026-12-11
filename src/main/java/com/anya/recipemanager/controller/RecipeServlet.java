@@ -156,7 +156,7 @@ public class RecipeServlet extends HttpServlet {
                 continue;
             }
             if (name.isEmpty()) {
-                throw new IllegalArgumentException("Вкажіть назву для кожного заповненого інгредієнта.");
+                throw new IllegalArgumentException("Потрібна назва для кожного інгредієнта страви.");
             }
             BigDecimal amount;
             if (amountStr.isEmpty()) {
@@ -166,8 +166,8 @@ public class RecipeServlet extends HttpServlet {
                     amount = new BigDecimal(amountStr);
                 } catch (NumberFormatException ex) {
                     throw new IllegalArgumentException(
-                            "Некоректна кількість для «" + name + "»: «" + amounts[i].trim() +
-                                    "». Введіть одне число (наприклад, 450 або 1.5)."
+                            "Невірна кількість для <" + name + ">: <" + amounts[i].trim() +
+                                    ">. Потрібне число (наприклад, 450 або 1.5)."
                     );
                 }
             }

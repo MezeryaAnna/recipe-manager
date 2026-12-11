@@ -1,4 +1,4 @@
-package com.anya.recipemanager.model.repository;
+﻿package com.anya.recipemanager.model.repository;
 
 import com.anya.recipemanager.db.DatabaseConnection;
 import com.anya.recipemanager.model.entity.Recipe;
@@ -65,11 +65,11 @@ public class JdbcRecipeRepositoryTest {
     @Test
     void shouldSaveAndFindRecipeById() {
         Recipe recipe = Recipe.builder()
-                .title("??????? ???")
-                .instruction("??????? ??????? ? ?????? ???")
+                .title("Chicken soup")
+                .instruction("Boil chicken and add salt")
                 .items(List.of(
-                        new RecipeItem("?????", new BigDecimal("400.00"), "?"),
-                        new RecipeItem("???", new BigDecimal("1.00"), "???????")
+                        new RecipeItem("Chicken", new BigDecimal("400.00"), "g"),
+                        new RecipeItem("Salt", new BigDecimal("1.00"), "pinch")
                 ))
                 .build();
 
@@ -77,22 +77,22 @@ public class JdbcRecipeRepositoryTest {
         Optional<Recipe> foundById = repository.findById(saved.getId());
 
         assertTrue(foundById.isPresent());
-        assertEquals("??????? ???", foundById.get().getTitle());
-        assertEquals("??????? ??????? ? ?????? ???", foundById.get().getInstruction());
+        assertEquals("Chicken soup", foundById.get().getTitle());
+        assertEquals("Boil chicken and add salt", foundById.get().getInstruction());
         assertEquals(2, foundById.get().getItems().size());
-        assertEquals("?????", foundById.get().getItems().get(0).getIngredientName());
+        assertEquals("Chicken", foundById.get().getItems().get(0).getIngredientName());
         assertEquals(new BigDecimal("400.00"), foundById.get().getItems().get(0).getAmount());
-        assertEquals("?", foundById.get().getItems().get(0).getUnit());
+        assertEquals("g", foundById.get().getItems().get(0).getUnit());
     }
 
     @Test
     void shouldRollbackTransactionWhenSavingItemFails() throws SQLException {
         Recipe brokenRecipe = Recipe.builder()
-                .title("???????? ??????")
-                .instruction("?? ??? ??????????")
+                .title("Broken recipe")
+                .instruction("Should not be saved")
                 .items(List.of(
-                        new RecipeItem("????????", new BigDecimal("200.00"), "?"),
-                        new RecipeItem("????", (BigDecimal) null, "??????")
+                        new RecipeItem("Pasta", new BigDecimal("200.00"), "g"),
+                        new RecipeItem("Salt", (BigDecimal) null, "pinch")
                 ))
                 .build();
 
@@ -112,7 +112,7 @@ public class JdbcRecipeRepositoryTest {
         Recipe recipe = Recipe.builder()
                 .title(payload)
                 .instruction(payload)
-                .items(List.of(new RecipeItem("????", new BigDecimal("1.00"), "??")))
+                .items(List.of(new RecipeItem("Salt", new BigDecimal("1.00"), "pc")))
                 .build();
 
         Recipe saved = repository.save(recipe);

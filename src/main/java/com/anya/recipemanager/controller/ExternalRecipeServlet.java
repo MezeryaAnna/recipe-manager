@@ -28,16 +28,16 @@ public class ExternalRecipeServlet extends HttpServlet {
             if ("1".equals(random)) {
                 List<ExternalRecipe> recipes = importService.randomExternalRecipe();
                 req.setAttribute("recipes", recipes);
-                req.setAttribute("info", "Показано випадковий рецепт з TheMealDB.");
+                req.setAttribute("info", "Показано випадкові рецепти з TheMealDB.");
             } else if (query != null && !query.isBlank()) {
                 List<ExternalRecipe> recipes = importService.searchExternalRecipes(query, true);
                 req.setAttribute("recipes", recipes);
                 if (recipes.isEmpty()) {
-                    req.setAttribute("info", "Нічого не знайдено. Спробуйте іншу назву (наприклад: chicken, pasta або курка). ");
+                    req.setAttribute("info", "Нічого не знайдено. Спробуй іншу назву (наприклад: chicken, pasta або борщ).");
                 }
             }
         } catch (RuntimeException e) {
-            req.setAttribute("error", "Не вдалося отримати рецепти: " + e.getMessage());
+            req.setAttribute("error", "Не вдалося знайти рецепти: " + e.getMessage());
         }
 
         req.getRequestDispatcher("/WEB-INF/view/external-recipes.jsp").forward(req, resp);

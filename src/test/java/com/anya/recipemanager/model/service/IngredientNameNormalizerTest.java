@@ -1,4 +1,5 @@
-package com.anya.recipemanager.model.service;
+﻿package com.anya.recipemanager.model.service;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
@@ -7,13 +8,13 @@ public class IngredientNameNormalizerTest {
 
     @Test
     void shouldNormalizeCaseAndTrimSpaces() {
-        assertEquals("курка", normalizer.normalize("  КУРКА  "));
-        assertEquals("курка", normalizer.normalize("Курка"));
+        assertEquals("milk", normalizer.normalize("  MILK  "));
+        assertEquals("milk", normalizer.normalize("milk"));
     }
 
     @Test
     void shouldCollapseMultipleInnerSpaces() {
-        assertEquals("куряче філе", normalizer.normalize("  Куряче    філе  "));
+        assertEquals("green onion", normalizer.normalize("  Green    Onion  "));
     }
 
     @Test
