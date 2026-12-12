@@ -94,8 +94,8 @@ public class RecipeImportService {
 
     RecipeItem toRecipeItem(String ingredientName, String measure) {
         ParsedMeasure parsed = parseMeasure(measure);
-        String safeName = (ingredientName == null || ingredientName.isBlank()) ? "??????????" : ingredientName.trim();
-        String safeUnit = (parsed.unit() == null || parsed.unit().isBlank()) ? "??" : parsed.unit().trim();
+        String safeName = (ingredientName == null || ingredientName.isBlank()) ? "Інгредієнт" : ingredientName.trim();
+        String safeUnit = (parsed.unit() == null || parsed.unit().isBlank()) ? "шт" : parsed.unit().trim();
         BigDecimal safeAmount = parsed.amount() == null ? BigDecimal.ONE : parsed.amount();
         if (safeName.length() > 255) {
             safeName = safeName.substring(0, 255);
@@ -108,7 +108,7 @@ public class RecipeImportService {
 
     ParsedMeasure parseMeasure(String measure) {
         if (measure == null || measure.isBlank()) {
-            return new ParsedMeasure(BigDecimal.ONE, "?? ??????");
+            return new ParsedMeasure(BigDecimal.ONE, "за смаком");
         }
         String normalized = measure.trim().replace(',', '.');
         Matcher matcher = AMOUNT_PATTERN.matcher(normalized);
@@ -118,7 +118,7 @@ public class RecipeImportService {
         BigDecimal amount = parseAmount(matcher.group(1));
         String unit = matcher.group(2).trim();
         if (unit.isEmpty()) {
-            unit = "??";
+            unit = "шт";
         }
         return new ParsedMeasure(amount, unit);
     }
