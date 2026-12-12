@@ -1,4 +1,4 @@
-﻿package com.anya.recipemanager.model.repository;
+package com.anya.recipemanager.model.repository;
 
 import com.anya.recipemanager.db.DatabaseConnection;
 import com.anya.recipemanager.model.entity.Recipe;

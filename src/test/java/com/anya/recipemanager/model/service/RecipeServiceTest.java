@@ -1,4 +1,4 @@
-﻿package com.anya.recipemanager.model.service;
+package com.anya.recipemanager.model.service;
 
 import com.anya.recipemanager.model.entity.Recipe;
 import com.anya.recipemanager.model.entity.RecipeItem;

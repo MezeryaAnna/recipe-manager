@@ -1,4 +1,4 @@
-﻿package com.anya.recipemanager.model.service;
+package com.anya.recipemanager.model.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
